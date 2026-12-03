@@ -20,14 +20,14 @@
   ];
 
   RE.config = {
-    version: "202612031325",   // stamped by tools/bump_version.py; appended to data requests to avoid stale caches
+    version: "202612031340",   // stamped by tools/bump_version.py; appended to data requests to avoid stale caches
     siteName: "Reformed Education",
     siteUrl: "https://reformededucation.org/",   // canonical address; tools/build_seo.py reads it
     tagline: "Informal studies of Reformed worship and the people it shapes.",
     mission: "We study how Reformed worship affects the people in the pews, and what serves our congregants best.",
     disclaimer: "These are informal studies by a congregant. They are not an official statement of any church, session or denomination.",
     /* Contact page. Fill in either or both; a blank value is left off the page. */
-    contact: { email: "", formUrl: "" },
+    contact: { email: "info@reformededucation.org", formUrl: "" },
     latinTagline: "Quaere et Disce",
     latinTranslation: "Seek and learn",
     dataPath: "data/",
