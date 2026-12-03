@@ -31,6 +31,21 @@
             "required": true
           },
           {
+            "key": "church_type",
+            "entry": "",
+            "label": "What kind of church do you attend?",
+            "type": "radio",
+            "required": true,
+            "options": [
+              "Presbyterian (for example PCA, OPC, ARP)",
+              "Dutch or continental Reformed (for example URCNA, CanRC, RCUS)",
+              "Reformed Baptist",
+              "Congregational",
+              "Other",
+              "Not sure"
+            ]
+          },
+          {
             "key": "years",
             "entry": "",
             "label": "How long have you attended a Reformed or Presbyterian church?",
@@ -62,6 +77,58 @@
               "A mix"
             ],
             "required": true
+          },
+          {
+            "type": "heading",
+            "label": "What your church sings"
+          },
+          {
+            "key": "sing_psalms",
+            "entry": "",
+            "label": "How often does your church sing psalms?",
+            "type": "radio",
+            "options": [
+              "Every service",
+              "Most services",
+              "Occasionally",
+              "Rarely or never"
+            ]
+          },
+          {
+            "key": "sing_scripture",
+            "entry": "",
+            "label": "How often does your church sing other Scripture set to music?",
+            "type": "radio",
+            "options": [
+              "Every service",
+              "Most services",
+              "Occasionally",
+              "Rarely or never"
+            ]
+          },
+          {
+            "key": "sing_hymns",
+            "entry": "",
+            "label": "How often does your church sing hymns?",
+            "type": "radio",
+            "options": [
+              "Every service",
+              "Most services",
+              "Occasionally",
+              "Rarely or never"
+            ]
+          },
+          {
+            "key": "sing_contemporary",
+            "entry": "",
+            "label": "How often does your church sing contemporary worship songs?",
+            "type": "radio",
+            "options": [
+              "Every service",
+              "Most services",
+              "Occasionally",
+              "Rarely or never"
+            ]
           },
           {
             "type": "heading",
@@ -217,7 +284,7 @@
           {
             "key": "prefer",
             "entry": "",
-            "label": "Which would you prefer?",
+            "label": "Which would you prefer to sing from?",
             "type": "radio",
             "options": [
               "Hymnals",
@@ -227,6 +294,19 @@
               "No strong preference"
             ],
             "required": true
+          },
+          {
+            "key": "psalm_pref",
+            "entry": "",
+            "label": "Which do you prefer to sing?",
+            "type": "radio",
+            "options": [
+              "Only psalms",
+              "Mostly psalms",
+              "A mix of psalms and hymns",
+              "Mostly hymns",
+              "No strong preference"
+            ]
           },
           {
             "key": "matters",
@@ -274,6 +354,22 @@
           "rows": "background",
           "cols": "prefer",
           "note": "Do people raised Reformed and people who came from evangelical churches prefer different formats?"
+        },
+        {
+          "type": "bars",
+          "key": "psalm_pref",
+          "title": "Psalms or hymns: which do people prefer to sing?"
+        },
+        {
+          "title": "Psalm preference against how often their church sings psalms",
+          "rows": "sing_psalms",
+          "cols": "psalm_pref",
+          "note": "Checks whether people simply prefer what their church already sings."
+        },
+        {
+          "title": "Format preference by church type",
+          "rows": "church_type",
+          "cols": "prefer"
         },
         {
           "title": "Do people prefer what they already use?",
