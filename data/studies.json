@@ -1,5 +1,5 @@
 {
-  "_note": "Informal studies of Reformed worship. One entry per study; the newest open study is featured on the home page. status: open | closed | results. survey_url: a link to the survey (for example a Google Form). form (optional): a branded form built into the page that sends answers to a Google Form, shaped as { action: \"https://docs.google.com/forms/d/e/FORM_ID/formResponse\", questions: [{ entry: \"entry.123456\", label, type: radio | checkbox | text | textarea | scale, options: [], required: true, help, key, showIf: { key, values } }] }; a { type: \"heading\", label, help } starts a part. Branch with showIf in the page, and keep the Google Form itself to one section with no required questions. results_url: a link to published results (for example a Google Sheet chart). sections and results: write-up blocks shaped like articles ({ heading, paragraphs, points, table }). intro: a short note shown above the survey while it is open. results_csv: the response sheet published as CSV (File → Share → Publish to web → CSV); results then show on the page as the written conclusions (results), the key comparison charts and a download of the full data once the survey closes, or while it is open if live_results is true. Each question's label must match its column header in the sheet. charts: key comparisons, in the order shown: { type: \"bars\", key, title, note } for one question's answers, or { title, rows: key, cols: key, note } for a grid of counts, or { type: \"pair\", title, keys: [a, b], labels, note } for two bar charts side by side.",
+  "_note": "Informal studies of Reformed worship. One entry per study; the newest open study is featured on the home page. status: open | closed | results. survey_url: a link to a survey hosted elsewhere (optional). form: the survey built into the page, shaped as { endpoint, questions: [{ key, label, type: radio | checkbox | text | textarea | scale, options: [], required: true, help, showIf: { key, values } }] }; a { type: \"heading\", label, help } starts a part, and showIf shows a question only when question key has one of values. endpoint: the web app URL of tools/survey-apps-script.gs, which saves each response as a row in a Google Sheet, one column per question label; add the study's id to STUDIES in that script. Labels must be unique within a study. results_csv: the study's tab of that sheet published as CSV (File → Share → Publish to web → CSV); results then show on the page as the written conclusions (results), the key comparison charts and a download of the full data once the survey closes, or while it is open if live_results is true. charts: key comparisons, in the order shown: { type: \"bars\", key, title, note } for one question's answers, { title, rows: key, cols: key, note, diagonal } for a grid of counts, or { type: \"pair\", title, keys: [a, b], labels, note } for two bar charts side by side. results_url: an optional link to the full response sheet. sections and results: write-up blocks shaped like articles ({ heading, paragraphs, points, table }). intro: a short note shown above the survey while it is open.",
   "entries": [
     {
       "id": "hymnal-survey",
@@ -12,7 +12,7 @@
       "description": "Do people prefer to sing from hymnals, or from songs inserted in the bulletin or shown on screens? And does that preference differ between people raised Reformed and those who came from evangelical churches?",
       "survey_url": "",
       "form": {
-        "action": "",
+        "endpoint": "",
         "questions": [
           {
             "type": "heading",
@@ -20,7 +20,6 @@
           },
           {
             "key": "background",
-            "entry": "",
             "label": "Which best describes you?",
             "type": "radio",
             "options": [
@@ -32,7 +31,6 @@
           },
           {
             "key": "church_type",
-            "entry": "",
             "label": "What kind of church do you attend?",
             "type": "radio",
             "required": true,
@@ -47,7 +45,6 @@
           },
           {
             "key": "years",
-            "entry": "",
             "label": "How long have you attended a Reformed or Presbyterian church?",
             "type": "radio",
             "options": [
@@ -66,7 +63,6 @@
           },
           {
             "key": "format_now",
-            "entry": "",
             "label": "What does your church use for congregational singing now?",
             "type": "radio",
             "options": [
@@ -84,7 +80,6 @@
           },
           {
             "key": "sing_psalms",
-            "entry": "",
             "label": "How often does your church sing psalms?",
             "type": "radio",
             "options": [
@@ -96,7 +91,6 @@
           },
           {
             "key": "sing_scripture",
-            "entry": "",
             "label": "How often does your church sing other Scripture set to music?",
             "type": "radio",
             "options": [
@@ -108,7 +102,6 @@
           },
           {
             "key": "sing_hymns",
-            "entry": "",
             "label": "How often does your church sing hymns?",
             "type": "radio",
             "options": [
@@ -120,7 +113,6 @@
           },
           {
             "key": "sing_contemporary",
-            "entry": "",
             "label": "How often does your church sing contemporary worship songs?",
             "type": "radio",
             "options": [
@@ -144,7 +136,6 @@
           },
           {
             "key": "first_ease",
-            "entry": "",
             "label": "When you first visited, how easy was the singing to follow?",
             "type": "scale",
             "min": 1,
@@ -161,7 +152,6 @@
           },
           {
             "key": "hardest",
-            "entry": "",
             "label": "What was hardest at first?",
             "type": "radio",
             "options": [
@@ -180,7 +170,6 @@
           },
           {
             "key": "hesitate",
-            "entry": "",
             "label": "Did the singing format make you hesitate about staying?",
             "type": "radio",
             "options": [
@@ -198,7 +187,6 @@
           },
           {
             "key": "unfamiliar",
-            "entry": "",
             "label": "What felt unfamiliar at first?",
             "type": "textarea",
             "showIf": {
@@ -222,7 +210,6 @@
           },
           {
             "key": "grew_up",
-            "entry": "",
             "label": "Growing up, what did your church use for singing?",
             "type": "radio",
             "options": [
@@ -240,7 +227,6 @@
           },
           {
             "key": "newcomers_hard",
-            "entry": "",
             "label": "Do you think newcomers find your church's format hard to follow?",
             "type": "radio",
             "options": [
@@ -257,7 +243,6 @@
           },
           {
             "key": "newcomer_struggle",
-            "entry": "",
             "label": "Have you seen a newcomer struggle with the singing?",
             "type": "textarea",
             "showIf": {
@@ -273,7 +258,6 @@
           },
           {
             "key": "find_ease",
-            "entry": "",
             "label": "At your church, how easy is it to find the right song?",
             "type": "scale",
             "min": 1,
@@ -283,7 +267,6 @@
           },
           {
             "key": "prefer",
-            "entry": "",
             "label": "Which would you prefer to sing from?",
             "type": "radio",
             "options": [
@@ -297,7 +280,6 @@
           },
           {
             "key": "psalm_pref",
-            "entry": "",
             "label": "Which do you prefer to sing?",
             "type": "radio",
             "options": [
@@ -310,7 +292,6 @@
           },
           {
             "key": "matters",
-            "entry": "",
             "label": "Compared to preaching and doctrine, how much does the singing format matter when choosing a church?",
             "type": "radio",
             "options": [
@@ -321,7 +302,6 @@
           },
           {
             "key": "anything_else",
-            "entry": "",
             "label": "Is there anything else church leaders should know about newcomers and congregational singing?",
             "type": "textarea"
           }

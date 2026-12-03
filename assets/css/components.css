@@ -378,3 +378,4 @@ dl.facts li { overflow-wrap: anywhere; }
 .chart-tip { position: fixed; z-index: 50; pointer-events: none; background: var(--color-text); color: var(--color-bg); font-size: .82rem; padding: 6px 9px; border-radius: 4px; max-width: 280px; }
 .result-more { margin: var(--space-6) 0 var(--space-4); }
 .result-more summary { cursor: pointer; font-weight: 600; font-size: 1.05rem; }
+.survey-trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }

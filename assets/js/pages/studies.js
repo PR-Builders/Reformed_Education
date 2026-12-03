@@ -13,15 +13,15 @@
       ${s.table ? `<div class="art-table"><table><thead><tr>${s.table.head.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${s.table.rows.map((r) => `<tr>${r.map((c, i) => (i ? `<td>${esc(c)}</td>` : `<th scope="row">${esc(c)}</th>`)).join("")}</tr>`).join("")}</tbody></table></div>` : ""}</section>`;
   }
 
-  /* A branded survey form that sends its answers to a Google Form, so responses land in the form's linked Google Sheet.
-     Google does not let the page read its reply, so a sent form is shown as received.
-     Branching happens here, not in Google: build the Google Form as ONE section with no required questions, and give a
-     question (or a { type: "heading" }) `showIf: { key, values }` to show it only when question `key` has one of `values`.
-     Hidden questions are disabled, so they are neither required nor sent. */
+  /* The survey, built into the page. Answers are sent to the study's `endpoint`, a Google Apps Script web app
+     (tools/survey-apps-script.gs) that saves each response as a row in a Google Sheet, one column per question title.
+     The page thanks the person only once the script confirms the row was saved.
+     Give a question (or a { type: "heading" }) `showIf: { key, values }` to show it only when question `key` has one of
+     `values`. Hidden questions are disabled, so they are neither required nor sent. */
   function surveyForm(form) {
     const { esc } = RE.ui;
     const byKey = Object.fromEntries(form.questions.filter((x) => x.key).map((x) => [x.key, x]));
-    const nameOf = (x, i) => x.entry || `k-${x.key || i}`;
+    const nameOf = (x, i) => `k-${x.key || i}`;
     const star = (x) => (x.required ? ' <span class="req" aria-hidden="true">*</span>' : "");
     const help = (x) => (x.help ? `<p class="muted survey-help">${esc(x.help)}</p>` : "");
     const cond = (x) => {
@@ -44,13 +44,27 @@
     };
     return `<form class="survey-form" id="survey-form" novalidate>
       ${form.questions.map(q).join("")}
+      <p class="survey-trap" aria-hidden="true"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label></p>
       <p class="notice error" id="survey-error" hidden></p>
       <div class="btn-row"><button class="btn btn-primary" type="submit">Send my answers</button></div>
-      <p class="muted survey-help">Your answers are anonymous. They go to a Google Form owned by this site, and no name or email is collected.</p>
+      <p class="muted survey-help">Your answers are anonymous: no name, email or address is collected. They are saved to a spreadsheet kept by this site.</p>
     </form>`;
   }
 
-  function wireForm(form) {
+  /* One response as { question title: answer }. Every title is sent, in survey order, so the sheet's columns follow the
+     survey; hidden questions go blank; checkboxes join with commas. */
+  function collect(el, form) {
+    const fields = [], answers = {};
+    form.questions.forEach((x, i) => {
+      if (x.type === "heading") return;
+      const inputs = [...el.querySelectorAll(`[name="${CSS.escape(`k-${x.key || i}`)}"]`)].filter((n) => !n.disabled);
+      const v = inputs.filter((n) => (n.type === "radio" || n.type === "checkbox" ? n.checked : true)).map((n) => n.value.trim()).filter(Boolean).join(", ");
+      fields.push(x.label); answers[x.label] = v;
+    });
+    return { fields, answers };
+  }
+
+  function wireForm(form, study) {
     const el = document.getElementById("survey-form");
     if (!el) return;
     /* Show or hide each branch from the answer it depends on; a hidden branch is disabled so it is skipped. */
@@ -74,11 +88,14 @@
       err.hidden = true;
       const btn = el.querySelector("button[type=submit]"); btn.disabled = true; btn.textContent = "Sending…";
       try {
-        await fetch(form.action, { method: "POST", mode: "no-cors", body: new URLSearchParams(new FormData(el)) });
-        el.outerHTML = `<div class="notice"><strong>Thank you.</strong> Your answers were sent.</div>`;
+        /* Plain text, so the browser sends it straight to Apps Script without a preflight request. */
+        const res = await fetch(form.endpoint, { method: "POST", body: JSON.stringify({ study, website: el.elements.website.value, ...collect(el, form) }) });
+        const out = await res.json();
+        if (!out.ok) throw new Error(out.error || "not saved");
+        el.outerHTML = `<div class="notice"><strong>Thank you.</strong> Your answers were received.</div>`;
       } catch (x) {
         btn.disabled = false; btn.textContent = "Send my answers";
-        err.textContent = "Your answers could not be sent. Check your connection and try again."; err.hidden = false;
+        err.textContent = "Your answers could not be saved. Check your connection and try again in a minute."; err.hidden = false;
       }
     });
   }
@@ -225,7 +242,7 @@
       if (!s) { root.innerHTML = `<div class="notice error">Study not found. <a href="studies.html">All studies</a></div>`; return; }
       document.title = `${s.name} — ${RE.config.siteName}`;
       const open = s.status === "open";
-      const take = open && s.form && s.form.action && (s.form.questions || []).length
+      const take = open && s.form && s.form.endpoint && (s.form.questions || []).length
         ? `<section class="art-sec" id="survey"><h2>Take the survey</h2>${surveyForm(s.form)}</section>`
         : open && real(s.survey_url)
           ? `<section class="art-sec" id="survey"><h2>Take the survey</h2><p class="btn-row"><a class="btn btn-primary" href="${esc(s.survey_url)}" rel="noopener" target="_blank">Open the survey</a></p></section>`
@@ -246,7 +263,7 @@
         ${take}${results}
         ${(s.sections || []).map(section).join("")}
         <p class="muted" style="margin-top:32px;font-size:.9rem">${esc(RE.config.disclaimer)}</p>`;
-      if (open && s.form) wireForm(s.form);
+      if (open && s.form) wireForm(s.form, s.id);
       if (live) loadResults(s);
     });
   };
