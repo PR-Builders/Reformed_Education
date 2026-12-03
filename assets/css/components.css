@@ -347,3 +347,34 @@ dl.facts li { overflow-wrap: anywhere; }
 .survey-scale .survey-opt { flex-direction: column; gap: 4px; min-width: 44px; text-align: center; }
 .survey-ends { display: flex; justify-content: space-between; max-width: 280px; }
 .req { color: var(--color-oxblood); }
+.survey-part h3 { margin: var(--space-4) 0 0; font-size: 1.45rem; }
+.survey-part .survey-help { margin-top: 2px; }
+
+/* Studies — live results and charts (one hue: the site gold; counts, not percentages) */
+.result-total { margin: 0; font-size: 1.05rem; }
+.result-n { font-size: 3rem; font-weight: 600; line-height: 1; margin-right: 6px; }
+#study-results h3 { margin: var(--space-8) 0 var(--space-2); font-size: 1.5rem; }
+.chart { margin: var(--space-4) 0 var(--space-6); max-width: 720px; }
+.chart figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; margin-bottom: 10px; }
+.chart-title { font-family: var(--font-heading); font-weight: 600; font-size: 1.15rem; line-height: 1.25; }
+.chart-note, .chart-axes { font-size: .85rem; margin: 4px 0 8px; }
+.chart-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 0 var(--space-8); }
+.chart-pair { margin: var(--space-4) 0 var(--space-6); }
+.chart-pair-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 0 var(--space-8); }
+.chart-pair-grid .chart-title { font-size: 1rem; }
+.bars { display: flex; flex-direction: column; gap: 8px; }
+.bar-row { display: grid; grid-template-columns: minmax(7em, 38%) 1fr; align-items: center; gap: 10px; font-size: .9rem; }
+.bar-label { line-height: 1.2; }
+.bar-track { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.bar { display: block; height: 18px; min-width: 2px; background: var(--color-gold); border-radius: 0 4px 4px 0; cursor: default; }
+.bar:hover, .bar:focus-visible { background: var(--color-gold-text); outline: none; }
+.bar-value { font-variant-numeric: tabular-nums; font-size: .85rem; }
+.heat table { width: auto; min-width: 100%; font-size: .88rem; }
+.heat td { text-align: center; font-variant-numeric: tabular-nums; min-width: 3.5em; border: 2px solid var(--color-bg);
+  background: color-mix(in srgb, var(--color-gold) var(--heat), var(--color-bg)); }
+.heat td:hover, .heat td:focus-visible { outline: 2px solid var(--color-text); outline-offset: -2px; }
+.heat th { font-weight: 600; font-size: .82rem; }
+.heat td.match { box-shadow: inset 0 0 0 2px var(--color-text); font-weight: 600; }
+.chart-tip { position: fixed; z-index: 50; pointer-events: none; background: var(--color-text); color: var(--color-bg); font-size: .82rem; padding: 6px 9px; border-radius: 4px; max-width: 280px; }
+.result-more { margin: var(--space-6) 0 var(--space-4); }
+.result-more summary { cursor: pointer; font-weight: 600; font-size: 1.05rem; }

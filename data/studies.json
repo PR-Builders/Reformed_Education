@@ -1,20 +1,301 @@
 {
-  "_note": "Informal studies of Reformed worship. One entry per study; the newest open study is featured on the home page. status: open | closed | results. survey_url: a link to the survey (for example a Google Form). form (optional): a branded form built into the page that sends answers to a Google Form, shaped as { action: \"https://docs.google.com/forms/d/e/FORM_ID/formResponse\", questions: [{ entry: \"entry.123456\", label, type: radio | checkbox | text | textarea | scale, options: [], required: true, help }] }. results_url: a link to published results (for example a Google Sheet chart). sections and results: write-up blocks shaped like articles ({ heading, paragraphs, points, table }).",
+  "_note": "Informal studies of Reformed worship. One entry per study; the newest open study is featured on the home page. status: open | closed | results. survey_url: a link to the survey (for example a Google Form). form (optional): a branded form built into the page that sends answers to a Google Form, shaped as { action: \"https://docs.google.com/forms/d/e/FORM_ID/formResponse\", questions: [{ entry: \"entry.123456\", label, type: radio | checkbox | text | textarea | scale, options: [], required: true, help, key, showIf: { key, values } }] }; a { type: \"heading\", label, help } starts a part. Branch with showIf in the page, and keep the Google Form itself to one section with no required questions. results_url: a link to published results (for example a Google Sheet chart). sections and results: write-up blocks shaped like articles ({ heading, paragraphs, points, table }). intro: a short note shown above the survey while it is open. results_csv: the response sheet published as CSV (File → Share → Publish to web → CSV); results then show on the page as the written conclusions (results), the key comparison charts and a download of the full data once the survey closes, or while it is open if live_results is true. Each question's label must match its column header in the sheet. charts: key comparisons, each { title, rows: key, cols: key, note } for a grid of counts, or { type: \"pair\", title, keys: [a, b], labels, note } for two bar charts side by side.",
   "entries": [
     {
       "id": "hymnal-survey",
-      "name": "Hymnal survey",
-      "placeholder": true,
+      "name": "Hymnal study: singing from hymnals, sheets or screens",
+      "placeholder": false,
       "status": "open",
       "opened": "",
       "closes": "",
       "author": "",
-      "description": "A survey of the congregation about the hymnal we sing from in worship.",
+      "description": "Does the format of congregational singing (hymnals, bulletin sheets or screens) affect how easy it is to sing, and does that differ for people who came from evangelical churches and those raised Reformed?",
       "survey_url": "",
-      "form": null,
+      "form": {
+        "action": "",
+        "questions": [
+          {
+            "type": "heading",
+            "label": "Part 1: Everyone"
+          },
+          {
+            "key": "background",
+            "entry": "",
+            "label": "Which best describes you?",
+            "type": "radio",
+            "options": [
+              "Raised in a Reformed or Presbyterian church",
+              "Came from an evangelical church",
+              "Came from another background, such as Catholic or unchurched"
+            ],
+            "required": true
+          },
+          {
+            "key": "years",
+            "entry": "",
+            "label": "How long have you attended a Reformed or Presbyterian church?",
+            "type": "radio",
+            "options": [
+              "Under 1 year",
+              "1 to 3 years",
+              "3 to 5 years",
+              "5 or more years"
+            ],
+            "showIf": {
+              "key": "background",
+              "values": [
+                "Came from an evangelical church",
+                "Came from another background, such as Catholic or unchurched"
+              ]
+            }
+          },
+          {
+            "key": "format_now",
+            "entry": "",
+            "label": "What does your church use for congregational singing now?",
+            "type": "radio",
+            "options": [
+              "Hymnals",
+              "Bulletin sheets",
+              "Screens with music shown",
+              "Screens with words only",
+              "A mix"
+            ],
+            "required": true
+          },
+          {
+            "type": "heading",
+            "label": "Part 2: Your first visits",
+            "help": "These questions ask about the first few visits.",
+            "showIf": {
+              "key": "background",
+              "values": [
+                "Came from an evangelical church",
+                "Came from another background, such as Catholic or unchurched"
+              ]
+            }
+          },
+          {
+            "key": "first_ease",
+            "entry": "",
+            "label": "When you first visited, how easy was the singing to follow?",
+            "type": "scale",
+            "min": 1,
+            "max": 5,
+            "minLabel": "Very hard",
+            "maxLabel": "Very easy",
+            "showIf": {
+              "key": "background",
+              "values": [
+                "Came from an evangelical church",
+                "Came from another background, such as Catholic or unchurched"
+              ]
+            }
+          },
+          {
+            "key": "hardest",
+            "entry": "",
+            "label": "What was hardest at first?",
+            "type": "radio",
+            "options": [
+              "Finding the song",
+              "Reading the notation",
+              "Unfamiliar tunes",
+              "Nothing was hard"
+            ],
+            "showIf": {
+              "key": "background",
+              "values": [
+                "Came from an evangelical church",
+                "Came from another background, such as Catholic or unchurched"
+              ]
+            }
+          },
+          {
+            "key": "hesitate",
+            "entry": "",
+            "label": "Did the singing format make you hesitate about staying?",
+            "type": "radio",
+            "options": [
+              "Not at all",
+              "A little",
+              "Significantly"
+            ],
+            "showIf": {
+              "key": "background",
+              "values": [
+                "Came from an evangelical church",
+                "Came from another background, such as Catholic or unchurched"
+              ]
+            }
+          },
+          {
+            "key": "unfamiliar",
+            "entry": "",
+            "label": "What felt unfamiliar at first?",
+            "type": "textarea",
+            "showIf": {
+              "key": "background",
+              "values": [
+                "Came from an evangelical church",
+                "Came from another background, such as Catholic or unchurched"
+              ]
+            }
+          },
+          {
+            "type": "heading",
+            "label": "Part 2: Newcomers you have seen",
+            "help": "These questions ask what you have seen in newcomers.",
+            "showIf": {
+              "key": "background",
+              "values": [
+                "Raised in a Reformed or Presbyterian church"
+              ]
+            }
+          },
+          {
+            "key": "grew_up",
+            "entry": "",
+            "label": "Growing up, what did your church use for singing?",
+            "type": "radio",
+            "options": [
+              "Hymnals",
+              "Bulletin sheets",
+              "Screens",
+              "A mix"
+            ],
+            "showIf": {
+              "key": "background",
+              "values": [
+                "Raised in a Reformed or Presbyterian church"
+              ]
+            }
+          },
+          {
+            "key": "newcomers_hard",
+            "entry": "",
+            "label": "Do you think newcomers find your church's format hard to follow?",
+            "type": "radio",
+            "options": [
+              "Not at all",
+              "Somewhat",
+              "Very"
+            ],
+            "showIf": {
+              "key": "background",
+              "values": [
+                "Raised in a Reformed or Presbyterian church"
+              ]
+            }
+          },
+          {
+            "key": "newcomer_struggle",
+            "entry": "",
+            "label": "Have you seen a newcomer struggle with the singing?",
+            "type": "textarea",
+            "showIf": {
+              "key": "background",
+              "values": [
+                "Raised in a Reformed or Presbyterian church"
+              ]
+            }
+          },
+          {
+            "type": "heading",
+            "label": "Part 3: Everyone"
+          },
+          {
+            "key": "find_ease",
+            "entry": "",
+            "label": "At your church, how easy is it to find the right song?",
+            "type": "scale",
+            "min": 1,
+            "max": 5,
+            "minLabel": "Very hard",
+            "maxLabel": "Very easy"
+          },
+          {
+            "key": "prefer",
+            "entry": "",
+            "label": "Which would you prefer?",
+            "type": "radio",
+            "options": [
+              "Hymnals",
+              "Bulletin sheets",
+              "Screens with music shown",
+              "Screens with words only",
+              "No strong preference"
+            ],
+            "required": true
+          },
+          {
+            "key": "matters",
+            "entry": "",
+            "label": "Compared to preaching and doctrine, how much does the singing format matter when choosing a church?",
+            "type": "radio",
+            "options": [
+              "Not at all",
+              "Somewhat",
+              "A lot"
+            ]
+          },
+          {
+            "key": "anything_else",
+            "entry": "",
+            "label": "Is there anything else church leaders should know about newcomers and congregational singing?",
+            "type": "textarea"
+          }
+        ]
+      },
       "results_url": "",
-      "sections": [],
-      "results": []
+      "sections": [
+        {
+          "heading": "About this study",
+          "points": [
+            "Who it is for: members and regular attendees of Reformed and Presbyterian churches, reached through pastors who forward the link.",
+            "Format: an anonymous online form of about three minutes. The questions you see depend on your church background.",
+            "Results will be posted on this page, with the number of responses beside every result."
+          ]
+        }
+      ],
+      "results": [],
+      "intro": "I'm a private individual doing an informal survey on how people experience hymnals, bulletin sheets and screens for congregational singing in Reformed churches. It's anonymous, takes about three minutes, and isn't a formal study. Thank you for helping.",
+      "results_csv": "",
+      "live_results": false,
+      "charts": [
+        {
+          "title": "Do people prefer what they already use?",
+          "rows": "format_now",
+          "cols": "prefer",
+          "note": "Outlined cells are people who prefer the format their church already uses. If most people sit there, preference mostly follows habit. This is the survey's biggest weakness, so it is shown first.",
+          "diagonal": true
+        },
+        {
+          "title": "How easy is it to find the right song, by format?",
+          "rows": "format_now",
+          "cols": "find_ease",
+          "note": "Compare churches using bulletin sheets with churches using hymnals."
+        },
+        {
+          "title": "How much does the singing format matter when choosing a church?",
+          "rows": "background",
+          "cols": "matters",
+          "note": "If most newcomers answer “not at all” or “somewhat,” the format is less of a shock than it sounds."
+        },
+        {
+          "type": "pair",
+          "title": "Do insiders and newcomers see the same difficulty?",
+          "keys": [
+            "hesitate",
+            "newcomers_hard"
+          ],
+          "labels": [
+            "Newcomers: did the format make you hesitate about staying?",
+            "Raised Reformed: do newcomers find our format hard to follow?"
+          ],
+          "note": "The two groups answered different questions, so compare the shape of the answers rather than the exact counts."
+        }
+      ]
     }
   ]
 }

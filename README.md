@@ -14,7 +14,8 @@ Each study is one entry in `data/studies.json`, shown at `studies/<id>/` by one 
 - `status`: `open`, `closed` or `results` (results posted).
 - `survey_url`: a link to the survey, for example a Google Form. Responses collect in the form's linked Google Sheet, so no database is needed.
 - `form` (optional, instead of `survey_url`): a survey built into the page in the site's own style, whose answers are sent to a Google Form. Give the form's `formResponse` address as `action` and one question per field, each with its Google `entry.NNNN` id (find them with the form's *Get pre-filled link*). Types: `radio`, `checkbox`, `scale`, `text`, `textarea`. Google does not let the page read its reply, so a sent form is shown as received.
-- `results_url` and `results`: a link to published results and a short write-up, shown once `status` is `results`.
+- `results`: your written conclusions, shown first once the survey closes.
+- `results_csv`: the response sheet published as CSV (Google Sheets: *File → Share → Publish to web → CSV*). The page then charts the key comparisons listed in `charts`, folds a chart of every question under "See every question", and offers the full data as a download. Individual answers are not listed on the page. Results show once `status` is `closed` or `results`, or while open if `live_results` is `true`. Each question's `label` must match its column header in the sheet.
 - Set `placeholder` to `false` once a study has real details, so search engines index it.
 
 Contact details for the Contact page are `contact.email` and `contact.formUrl` in `assets/js/config.js`.

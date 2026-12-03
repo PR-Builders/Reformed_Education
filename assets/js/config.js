@@ -20,7 +20,7 @@
   ];
 
   RE.config = {
-    version: "202612031340",   // stamped by tools/bump_version.py; appended to data requests to avoid stale caches
+    version: "202612031416",   // stamped by tools/bump_version.py; appended to data requests to avoid stale caches
     siteName: "Reformed Education",
     siteUrl: "https://reformededucation.org/",   // canonical address; tools/build_seo.py reads it
     tagline: "Informal studies of Reformed worship and the people it shapes.",
