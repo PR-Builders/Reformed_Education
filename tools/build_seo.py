@@ -24,7 +24,7 @@ DATA = ROOT / "data"
 CHECK = "--check" in sys.argv
 PLACEHOLDER = "[Placeholder — information to be added]"
 SITE_NAME = "Reformed Education"
-TAGLINE = "Reformed education and resources, in one place."
+TAGLINE = "Informal studies of Reformed worship and the people it shapes."
 OG_IMAGE = "assets/img/og-default.png"
 SKIP_QUESTION_PAGES = {"fishers"}  # about 3,800 questions; the document page is generated, the individual questions are not
 
@@ -32,6 +32,7 @@ cfg_js = (ROOT / "assets/js/config.js").read_text()
 SITE_URL = re.search(r'siteUrl:\s*"([^"]+)"', cfg_js).group(1)
 if not SITE_URL.endswith("/"): SITE_URL += "/"
 VERSION = re.search(r'version:\s*"([^"]+)"', cfg_js).group(1)
+HIDDEN = set(re.findall(r'"([a-z]+)"', re.search(r"RE\.config\.hidden = \[(.*?)\];", cfg_js, re.S).group(1)))  # sections kept for old links, not promoted
 E = lambda s: html.escape(str(s), quote=True)
 
 
@@ -63,8 +64,8 @@ def collect(facts):
         if type_ == "catechisms": continue
         for e in load(c["file"])["entries"]:
             pages.append(dict(kind="entry", type=type_, entry=e, cfg=c, path=f"{type_}/{e['id']}/",
-                              shell="article.html" if type_ == "articles" else "entry.html",
-                              params={"id": e["id"]} if type_ == "articles" else {"type": type_, "id": e["id"]},
+                              shell={"articles": "article.html", "studies": "study.html"}.get(type_, "entry.html"),
+                              params={"id": e["id"]} if type_ in ("articles", "studies") else {"type": type_, "id": e["id"]},
                               lastmod=lastmod(c["file"])))
     cats = load("catechisms.json")["entries"]
     for e in cats:
@@ -107,10 +108,10 @@ def meta_for(p, facts):
         e, c, t = p["entry"], p["cfg"], p["type"]
         name = e["name"]
         crumbs += [(c["label"], c["page"]), (name, p["path"])]
-        title = ok_title(f"{name} — {c['singular']}") if t != "articles" else ok_title(name)
+        title = ok_title(f"{name} — {c['singular']}") if t not in ("articles", "studies") else ok_title(f"{name}: a study" if t == "studies" else name)
         desc = clean(e.get("description")) or f"{name}: a {c['singular'].lower()} listed in the Reformed Education directory."
         if len(desc) < 70 and t != "articles": desc = clean(f"{desc} Listed in the Reformed Education directory with its source, doctrinal basis and points to weigh.".strip())
-        if e.get("placeholder") or e.get("verification") == "listed": robots = "noindex,follow"
+        if e.get("placeholder") or e.get("verification") == "listed" or c.get("hidden"): robots = "noindex,follow"
         url = SITE_URL + p["path"]
         sameas = [e["website"]] if real(e.get("website")) and str(e.get("website")).startswith("http") else []
         base = {"@type": "WebPage", "@id": url, "url": url, "name": name, "description": desc, "isPartOf": {"@id": SITE_URL + "#website"}}
@@ -180,6 +181,7 @@ def meta_for(p, facts):
         if len(desc) < 110: desc = clean(f"{desc.rstrip('.')}. {n} Reformed book{'s' if n != 1 else ''}, podcast{'s' if n != 1 else ''}, course{'s' if n != 1 else ''} and other resource{'s' if n != 1 else ''} on Reformed Education, each with its source.", 158)
         url = SITE_URL + p["path"]
         ld = {"@type": "CollectionPage", "@id": url, "url": url, "name": t["name"], "description": desc, "isPartOf": {"@id": SITE_URL + "#website"}}
+        if "topics" in HIDDEN: robots = "noindex,follow"
     p["title_full"] = title
     p["title"] = title if SITE_NAME in title else f"{title} | {SITE_NAME}"
     p["desc"] = desc
@@ -231,7 +233,7 @@ def meta_block(title, desc, url, robots, og_type, ld_nodes):
   <meta name="twitter:title" content="{E(title)}">
   <meta name="twitter:description" content="{E(desc)}">
   <meta name="twitter:image" content="{img}">
-  <link rel="alternate" type="application/atom+xml" title="{SITE_NAME}: articles" href="{SITE_URL}feed.xml">
+  <link rel="alternate" type="application/atom+xml" title="{SITE_NAME}: studies" href="{SITE_URL}feed.xml">
   <script type="application/ld+json">{ld}</script>"""
 
 
@@ -263,17 +265,22 @@ def page_doc(head, body_open, body_inner, params=None):
 
 # ---------------------------------------------------------------- root pages (hand-edited shells): head only
 ROOT_PAGES = {
-    "index.html": ("Reformed Education — Reformed education and resources, in one place", "A free directory and resource hub for Reformed Christian education: seminaries, colleges, Christian schools, catechisms and confessions, books, podcasts, courses, churches and denominations.", "website"),
-    "browse.html": ("Browse the Reformed Education directory", "Browse every directory on Reformed Education: seminaries, colleges, Christian schools, courses, catechisms, books and resources, podcasts, authors, churches, denominations and articles.", "website"),
-    "topics.html": ("Topics: Reformed resources by subject", "Find Reformed books, podcasts, lectures, courses and catechisms by topic: theology, biblical counseling, church life, Christian education, science, technology and more.", "website"),
-    "catechisms.html": ("Reformed catechisms and confessions, with Scripture proofs", "Read the Westminster Standards, Heidelberg Catechism, Belgic Confession, Canons of Dort, Second Helvetic Confession, 1689 Baptist Confession and the ecumenical creeds, with proof texts and study tools.", "website"),
-    "quizzes.html": ("Reformed catechism quizzes", "Test yourself on the catechisms with short quizzes.", "website"),
-    "about.html": ("About Reformed Education", "What Reformed Education is, how entries are researched and marked, and what this site does and does not do.", "website"),
+    "index.html": ("Reformed Education — informal studies of Reformed worship", "Informal studies of how Reformed worship affects the people in the pews and what serves our congregants best, alongside the Reformed catechisms and confessions.", "website"),
+    "studies.html": ("Studies: Reformed worship and the congregation", "Informal studies of Reformed worship and how it affects the people who gather for it. Each study runs a survey, then posts what it found.", "website"),
+    "catechisms.html": ("Our standards: Reformed catechisms and confessions", "Read the Westminster Standards, Heidelberg Catechism, Belgic Confession, Canons of Dort, Second Helvetic Confession, 1689 Baptist Confession and the ecumenical creeds, with proof texts and study tools.", "website"),
+    "about.html": ("About Reformed Education", "What Reformed Education studies, and a note that these are informal studies by a congregant, not an official church statement.", "website"),
+    "contact.html": ("Contact Reformed Education", "Get in touch about a study, suggest a question worth asking, or point out something we got wrong.", "website"),
     "sources.html": ("Sources and copyright", "How Reformed Education cites its sources, what text it reproduces, and the copyright status of each resource.", "website"),
+}
+# Kept online for old links, but no longer promoted: noindex, left out of the sitemaps.
+HIDDEN_ROOT = {
+    "browse.html": ("Browse the Reformed Education directory", "The former Reformed Education directory."),
+    "topics.html": ("Topics: Reformed resources by subject", "Reformed resources by topic, from the former directory."),
+    "quizzes.html": ("Reformed catechism quizzes", "Test yourself on the catechisms with short quizzes."),
 }
 NOINDEX_ROOT = {"search.html": "Search — Reformed Education", "entry.html": "Directory entry — Reformed Education", "question.html": "Catechism question — Reformed Education",
                 "confession.html": "Confession — Reformed Education", "catechism.html": "Catechism — Reformed Education", "article.html": "Article — Reformed Education",
-                "quiz.html": "Quiz — Reformed Education"}
+                "study.html": "Study — Reformed Education", "quiz.html": "Quiz — Reformed Education"}
 
 SEO_START, SEO_END = "<!-- seo:start -->", "<!-- seo:end -->"
 
@@ -298,7 +305,8 @@ def rewrite_root_head(fn, title, desc, robots, og_type, facts):
 def collection_page_meta(facts):
     out = {}
     for type_, c in facts["collections"].items():
-        out[c["page"]] = (f"{c['label']}: Reformed Education directory", c.get("intro") or f"{c['label']} in the Reformed Education directory.", "website")
+        if c["page"] in ROOT_PAGES: continue
+        out[c["page"]] = (f"{c['label']}: Reformed Education directory", c.get("intro") or f"{c['label']} in the Reformed Education directory.", "website", bool(c.get("hidden")))
     return out
 
 
@@ -310,7 +318,7 @@ def free_port():
 def write_site_files(pages, facts):
     indexable = [p for p in pages if "noindex" not in p["robots"]]
     urls, seen = [], set()
-    for fn in list(ROOT_PAGES) + [v["page"] for k, v in facts["collections"].items()] + ["sitemap.html"]:
+    for fn in list(ROOT_PAGES) + [v["page"] for k, v in facts["collections"].items() if not v.get("hidden")] + ["sitemap.html"]:
         if fn in seen: continue
         seen.add(fn); urls.append((fn, SITE_URL + ("" if fn == "index.html" else fn), lastmod("catechisms.json") if fn == "catechisms.html" else ""))
     sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
@@ -322,25 +330,22 @@ def write_site_files(pages, facts):
     (ROOT / "sitemap.xml").write_text("\n".join(sm) + "\n")
     (ROOT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}sitemap.xml\n")
 
-    arts = sorted([p for p in pages if p["kind"] == "entry" and p["type"] == "articles"], key=lambda p: p["entry"].get("date", ""), reverse=True)
-    feed = ['<?xml version="1.0" encoding="utf-8"?>', '<feed xmlns="http://www.w3.org/2005/Atom">', f"  <title>{SITE_NAME}: articles</title>",
-            f'  <link href="{SITE_URL}feed.xml" rel="self"/>', f'  <link href="{SITE_URL}articles.html"/>', f"  <id>{SITE_URL}</id>",
-            f"  <updated>{max([lastmod('articles.json')] + [''])}T00:00:00Z</updated>", f"  <subtitle>{E(TAGLINE)}</subtitle>"]
+    arts = sorted([p for p in pages if p["kind"] == "entry" and p["type"] == "studies"], key=lambda p: p["entry"].get("opened", ""), reverse=True)
+    feed = ['<?xml version="1.0" encoding="utf-8"?>', '<feed xmlns="http://www.w3.org/2005/Atom">', f"  <title>{SITE_NAME}: studies</title>",
+            f'  <link href="{SITE_URL}feed.xml" rel="self"/>', f'  <link href="{SITE_URL}studies.html"/>', f"  <id>{SITE_URL}</id>",
+            f"  <updated>{max([lastmod('studies.json')] + [''])}T00:00:00Z</updated>", f"  <subtitle>{E(TAGLINE)}</subtitle>"]
     for p in arts:
-        d = (re.search(r"\d{4}-\d{2}-\d{2}", p["entry"].get("date", "")) or [lastmod("articles.json")])
-        d = d if isinstance(d, str) else d.group(0)
+        d = (re.search(r"\d{4}-\d{2}-\d{2}", p["entry"].get("opened", "")) or [lastmod("studies.json")])
+        d = d[0] if isinstance(d, list) else d.group(0)
         feed.append(f"  <entry><title>{E(p['entry']['name'])}</title><link href=\"{E(p['url'])}\"/><id>{E(p['url'])}</id><updated>{d}T00:00:00Z</updated>"
                     f"<author><name>{SITE_NAME}</name></author><summary>{E(p['desc'])}</summary></entry>")
     feed.append("</feed>")
     (ROOT / "feed.xml").write_text("\n".join(feed) + "\n")
 
     col = facts["collections"]
-    top = [t for t in facts["topics"] if not t["parent"]]
-    lines = [f"# {SITE_NAME}", "", f"> {TAGLINE} A free, static directory and resource hub for Reformed Christian education: seminaries, colleges, schools, catechisms and confessions, books, podcasts, courses, churches and denominations. Every entry cites its source; unknown details are marked as placeholders rather than guessed.", "",
-             "Editorial positions (for example on Genesis 1 and on public schooling) are labelled as this site's position, separate from the facts recorded about each institution.", "", "## Directories", ""]
-    for k, c in col.items(): lines.append(f"- [{c['label']}]({SITE_URL}{c['page']}): {clean(c.get('intro'), 140)}")
-    lines += ["", "## Topics", ""] + [f"- [{t['name']}]({SITE_URL}topics/{t['path']}/): {clean(t['blurb'], 120)}" for t in top]
-    lines += ["", "## Articles", ""] + [f"- [{p['entry']['name']}]({p['url']}): {clean(p['entry'].get('description'), 140)}" for p in arts]
+    lines = [f"# {SITE_NAME}", "", f"> {TAGLINE} We study how Reformed worship affects the people in the pews and what serves congregants best, alongside the Reformed catechisms and confessions. These are informal studies by a congregant, not an official statement of any church.", "",
+             "## Studies", ""] + [f"- [{p['entry']['name']}]({p['url']}): {clean(p['entry'].get('description'), 140)}" for p in arts]
+    lines += ["", "## Standards", "", f"- [Catechisms and confessions]({SITE_URL}catechisms.html): {clean(col['catechisms'].get('intro'), 140)}"]
     lines += ["", "## Full list of pages", "", f"- [Site map]({SITE_URL}sitemap.html)", f"- [sitemap.xml]({SITE_URL}sitemap.xml)", ""]
     (ROOT / "llms.txt").write_text("\n".join(lines))
 
@@ -348,19 +353,19 @@ def write_site_files(pages, facts):
     def li(href, text): return f'<li><a href="{E(href)}">{E(text)}</a></li>'
     groups = []
     for k, c in col.items():
-        if k == "catechisms": continue
+        if k == "catechisms" or c.get("hidden"): continue
         items = sorted([p for p in pages if p["kind"] == "entry" and p["type"] == k and "noindex" not in p["robots"]], key=lambda p: p["entry"]["name"].lower())
         if items: groups.append(f'<section class="sm-group"><h2><a href="{c["page"]}">{E(c["label"])}</a></h2><ul class="sm-list">' + "".join(li(p["path"], p["entry"]["name"]) for p in items) + "</ul></section>")
     tp = sorted([p for p in pages if p["kind"] == "topic"], key=lambda p: p["topic"]["path"])
-    groups.append('<section class="sm-group"><h2><a href="topics.html">Topics</a></h2><ul class="sm-list">' + "".join(li(p["path"], ("— " * p["topic"]["path"].count("/")) + p["topic"]["name"]) for p in tp) + "</ul></section>")
+    if "topics" not in HIDDEN: groups.append('<section class="sm-group"><h2><a href="topics.html">Topics</a></h2><ul class="sm-list">' + "".join(li(p["path"], ("— " * p["topic"]["path"].count("/")) + p["topic"]["name"]) for p in tp) + "</ul></section>")
     cs = []
     for p in pages:
         if p["kind"] == "cat-doc":
             e = p["entry"]; sub = [q for q in pages if q["kind"] in ("question", "chapter") and q["entry"]["id"] == e["id"]]
             cs.append(f'<li><a href="{p["path"]}">{E(e["name"])}</a>' + (f' <span class="muted">({len(sub)} pages)</span>' if sub else "") + (f'<ul class="sm-list sm-sub">' + "".join(li(q["path"], q["crumbs"][-1][0] if q["kind"] == "chapter" else f"Question {q['q']['n']}") for q in sub) + "</ul>" if sub and len(sub) <= 200 else "") + "</li>")
-    groups.append('<section class="sm-group"><h2><a href="catechisms.html">Catechisms, confessions and creeds</a></h2><ul class="sm-list sm-tree">' + "".join(cs) + "</ul></section>")
+    groups.append('<section class="sm-group"><h2><a href="catechisms.html">Standards: catechisms, confessions and creeds</a></h2><ul class="sm-list sm-tree">' + "".join(cs) + "</ul></section>")
     css, body_open = shell_parts("about.html")
-    title, desc = "Site map: every page on Reformed Education", "A plain list of every directory entry, topic, article, catechism, confession chapter and question on Reformed Education."
+    title, desc = "Site map: every page on Reformed Education", "A plain list of every study, catechism, confession chapter and question on Reformed Education."
     nodes = site_graph() + [{"@type": "CollectionPage", "@id": SITE_URL + "sitemap.html", "url": SITE_URL + "sitemap.html", "name": title, "description": desc, "isPartOf": {"@id": SITE_URL + "#website"}}]
     scripts = "\n".join(re.findall(r'  <script src="assets/js/(?:config|store|data|search|ui|layout)\.js[^>]*></script>', (ROOT / "about.html").read_text()))
     body = f'<main id="main"><div class="page-head"><div class="container"><nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Home</a> <span aria-hidden="true">/</span> <span>Site map</span></nav><h1>Site map</h1><p class="prose">{E(desc)}</p></div></div><div class="container page-body sm">{"".join(groups)}</div></main>\n{scripts}'
@@ -384,7 +389,7 @@ def write_site_files(pages, facts):
   <img src="{base}assets/img/seal.svg" alt="" width="72" height="72">
   <h1>Page not found</h1>
   <p class="prose">That page is not here, or has moved. <em>Quaere et disce</em>: try one of these.</p>
-  <p class="btn-row" style="justify-content:center"><a class="btn btn-primary" href="{base}">Home</a> <a class="btn" href="{base}browse.html">Browse</a> <a class="btn" href="{base}topics.html">Topics</a> <a class="btn" href="{base}search.html">Search</a> <a class="btn" href="{base}sitemap.html">Site map</a></p>
+  <p class="btn-row" style="justify-content:center"><a class="btn btn-primary" href="{base}">Home</a> <a class="btn" href="{base}studies.html">Studies</a> <a class="btn" href="{base}catechisms.html">Standards</a> <a class="btn" href="{base}search.html">Search</a></p>
 </main>
 </body>
 </html>
@@ -468,9 +473,11 @@ def main():
         out.write_text(page_doc(head, body_open, body, p["params"]))
 
     # root pages: titles, descriptions, canonical, social tags
-    meta = dict(ROOT_PAGES); meta.update(collection_page_meta(facts))
-    for fn, (title, desc, og) in meta.items():
-        if (ROOT / fn).exists(): rewrite_root_head(fn, title, desc, "index,follow,max-image-preview:large,max-snippet:-1", og, facts)
+    meta = {k: v + (False,) for k, v in ROOT_PAGES.items()}
+    meta.update({k: (t, d, "website", True) for k, (t, d) in HIDDEN_ROOT.items()})
+    meta.update(collection_page_meta(facts))
+    for fn, (title, desc, og, hidden) in meta.items():
+        if (ROOT / fn).exists(): rewrite_root_head(fn, title, desc, "noindex,follow" if hidden else "index,follow,max-image-preview:large,max-snippet:-1", og, facts)
     for fn, title in NOINDEX_ROOT.items():
         if (ROOT / fn).exists(): rewrite_root_head(fn, title, "Reformed Education: reformed education and resources, in one place.", "noindex,follow", "website", facts)
 

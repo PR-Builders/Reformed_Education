@@ -326,3 +326,24 @@ dl.facts li { overflow-wrap: anywhere; }
 .sm .sm-list li{break-inside:avoid;margin:0 0 6px;font-size:.95rem}
 .sm .sm-tree{columns:1}
 .sm .sm-sub{columns:4 120px;margin:8px 0 14px 12px}
+
+/* Home — mission, current study, standards link */
+.home-mission { max-width: 34ch; margin-inline: auto; }
+.home-cta { justify-content: center; }
+.home-standards { margin-top: var(--space-4); font-size: .95rem; }
+
+/* Studies — branded survey form (answers are sent to a Google Form) */
+.survey-form { max-width: 720px; display: flex; flex-direction: column; gap: var(--space-6); }
+.survey-q { border: 1px solid var(--color-divider); border-radius: 4px; padding: var(--space-4) var(--space-4) var(--space-3); margin: 0; background: color-mix(in srgb, var(--color-vellum) 22%, transparent); }
+.survey-q legend, .survey-q > label { font-family: var(--font-heading); font-weight: 600; font-size: 1.2rem; line-height: 1.25; padding: 0 4px; }
+.survey-q > label { display: block; padding: 0; margin-bottom: 8px; }
+.survey-q textarea.input { width: 100%; min-height: 6em; resize: vertical; font: inherit; }
+.survey-help { font-size: .88rem; margin: 4px 0 10px; }
+.survey-opts { display: flex; flex-direction: column; gap: 6px; }
+.survey-opt { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 3px; cursor: pointer; }
+.survey-opt:hover { background: var(--color-gold-100); }
+.survey-opt input { accent-color: var(--color-gold); width: 18px; height: 18px; margin: 0; }
+.survey-scale .survey-opts { flex-direction: row; flex-wrap: wrap; }
+.survey-scale .survey-opt { flex-direction: column; gap: 4px; min-width: 44px; text-align: center; }
+.survey-ends { display: flex; justify-content: space-between; max-width: 280px; }
+.req { color: var(--color-oxblood); }

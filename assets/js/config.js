@@ -20,17 +20,29 @@
   ];
 
   RE.config = {
-    version: "202609301739",   // stamped by tools/bump_version.py; appended to data requests to avoid stale caches
+    version: "202612031325",   // stamped by tools/bump_version.py; appended to data requests to avoid stale caches
     siteName: "Reformed Education",
     siteUrl: "https://reformededucation.org/",   // canonical address; tools/build_seo.py reads it
-    tagline: "Reformed education and resources, in one place.",
+    tagline: "Informal studies of Reformed worship and the people it shapes.",
+    mission: "We study how Reformed worship affects the people in the pews, and what serves our congregants best.",
+    disclaimer: "These are informal studies by a congregant. They are not an official statement of any church, session or denomination.",
+    /* Contact page. Fill in either or both; a blank value is left off the page. */
+    contact: { email: "", formUrl: "" },
     latinTagline: "Quaere et Disce",
     latinTranslation: "Seek and learn",
     dataPath: "data/",
     PLACEHOLDER,
 
-    /* Primary navigation. "Browse" opens a two-column menu (`groups`) of every directory and is also its own overview page. */
+    /* Primary navigation. An item may take `groups` to open a two-column menu. */
     nav: [
+      { label: "Studies", href: "studies.html", keys: ["studies", "study"] },
+      { label: "Standards", href: "catechisms.html", keys: ["catechisms", "catechism", "confession", "question"] },
+      { label: "About", href: "about.html", keys: ["about"] },
+      { label: "Contact", href: "contact.html", keys: ["contact"] },
+    ],
+
+    /* The old directory menu, kept for reference while those sections are hidden (see `hidden` below). */
+    legacyNav: [
       { label: "Browse", href: "browse.html", keys: ["browse"], groups: [
         { title: "Study", items: [
           { label: "Seminaries", href: "seminaries.html", key: "seminaries", blurb: "Theological institutions that train pastors, teachers and scholars." },
@@ -61,6 +73,15 @@
     /* Directory collections. `file` is the JSON file in /data; `fields` drive the detail page;
        `filters` are keys that become dropdown facets on the list page. */
     collections: {
+      studies: {
+        file: "studies.json", label: "Studies", singular: "Study", page: "studies.html", detailPage: "study.html",
+        intro: "Informal studies of Reformed worship and how it affects the people who gather for it. Each study runs a survey, then posts what it found.",
+        cardMeta: ["status"], filters: [], defaultView: "list",
+        fields: [
+          { key: "status", label: "Status" }, { key: "opened", label: "Opened" }, { key: "closes", label: "Closes" },
+          { key: "description", label: "Summary", type: "text" },
+        ],
+      },
       seminaries: {
         file: "seminaries.json", label: "Seminaries", singular: "Seminary", page: "seminaries.html",
         intro: "Theological seminaries and graduate schools of theology: confessional Reformed and Presbyterian seminaries first, then conservative and broader evangelical alternatives, and PC(USA) seminaries flagged so they are not mistaken for PCA- or OPC-aligned schools.",
@@ -338,11 +359,12 @@
 
     /* Turn a legacy query-string link (as kept in data files) into its clean URL; anything else is returned unchanged. */
     cleanHref(h) {
-      const m = /^(entry|article|question|confession|catechism|topics)\.html\?(.*)$/.exec(h || "");
+      const m = /^(entry|article|study|question|confession|catechism|topics)\.html\?(.*)$/.exec(h || "");
       if (!m) return h;
       const q = new URLSearchParams(m[2]), u = RE.config.urls;
       if (m[1] === "entry" && q.get("type") && q.get("id")) return u.entry(q.get("type"), q.get("id"));
       if (m[1] === "article" && q.get("id")) return u.entry("articles", q.get("id"));
+      if (m[1] === "study" && q.get("id")) return u.entry("studies", q.get("id"));
       if (m[1] === "question" && q.get("id") && q.get("q")) return u.item(q.get("id"), q.get("q"));
       if (m[1] === "confession" && q.get("id")) return q.get("ch") ? u.item(q.get("id"), q.get("ch")) : u.catechism(q.get("id"));
       if (m[1] === "catechism" && q.get("id") && !q.get("mode")) return u.catechism(q.get("id"));
@@ -353,4 +375,10 @@
     /* URL of the page that shows one entry. */
     urlFor(type, entry) { return RE.config.urls.entry(type, entry.id); },
   };
+
+  /* Sections kept online for old links but left out of the menu, home page, search, sitemap and search engines.
+     Remove a key here to bring that section back. */
+  RE.config.hidden = ["seminaries", "colleges", "schools", "courses", "denominations", "churches", "officers", "authors",
+    "publishers", "podcasts", "lectures", "resources", "family", "articles", "topics", "quizzes"];
+  Object.keys(RE.config.collections).forEach((k) => { if (RE.config.hidden.includes(k)) RE.config.collections[k].hidden = true; });
 })();

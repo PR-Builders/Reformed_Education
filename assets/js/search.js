@@ -100,6 +100,7 @@
         const docs = [];
         for (const type of Object.keys(all)) {
           const cfg = RE.config.collections[type];
+          if (cfg.hidden) continue;
           for (const e of all[type]) {
             if (type === "catechisms") {
               const full = await RE.data.catechism(e.id);

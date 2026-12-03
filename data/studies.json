@@ -1,0 +1,20 @@
+{
+  "_note": "Informal studies of Reformed worship. One entry per study; the newest open study is featured on the home page. status: open | closed | results. survey_url: a link to the survey (for example a Google Form). form (optional): a branded form built into the page that sends answers to a Google Form, shaped as { action: \"https://docs.google.com/forms/d/e/FORM_ID/formResponse\", questions: [{ entry: \"entry.123456\", label, type: radio | checkbox | text | textarea | scale, options: [], required: true, help }] }. results_url: a link to published results (for example a Google Sheet chart). sections and results: write-up blocks shaped like articles ({ heading, paragraphs, points, table }).",
+  "entries": [
+    {
+      "id": "hymnal-survey",
+      "name": "Hymnal survey",
+      "placeholder": true,
+      "status": "open",
+      "opened": "",
+      "closes": "",
+      "author": "",
+      "description": "A survey of the congregation about the hymnal we sing from in worship.",
+      "survey_url": "",
+      "form": null,
+      "results_url": "",
+      "sections": [],
+      "results": []
+    }
+  ]
+}

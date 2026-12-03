@@ -3,7 +3,7 @@ RE.pages.search = function () {
   const q = (RE.ui.param("q") || "").trim();
   const box = $("#q"), out = $("#results");
   box.value = q;
-  if (!q) { out.innerHTML = `<p class="muted">Search every seminary, college, school, course, author, resource and catechism, including the full text of the catechisms, their answers, Scripture proofs and prefaces. Try <a href="search.html?q=baptism">baptism</a> or <a href="search.html?q=%22effectual+calling%22">“effectual calling”</a>. Use quotation marks for an exact phrase.</p>`; return; }
+  if (!q) { out.innerHTML = `<p class="muted">Search the studies and the full text of the catechisms and confessions, including their answers, Scripture proofs and prefaces. Try <a href="search.html?q=baptism">baptism</a> or <a href="search.html?q=%22effectual+calling%22">“effectual calling”</a>. Use quotation marks for an exact phrase.</p>`; return; }
   out.innerHTML = `<p class="muted" aria-live="polite">Searching…</p>`;
   const PAGE = 30;
   RE.ui.run(out, async () => {

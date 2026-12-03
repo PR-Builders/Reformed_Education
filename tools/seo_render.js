@@ -19,22 +19,31 @@ const { chromium } = require(require("path").join(execSync("npm root -g").toStri
   }
   fs.writeFileSync(factsFile, JSON.stringify(facts));
   const failures = [];
+  async function render(page, s, timeout) {
+    await page.goto(base + s.url, { waitUntil: "load" });
+    await page.waitForFunction(() => document.querySelector(".site-header") && document.querySelector("main") && !/^\s*Loading/.test(document.querySelector("main").innerText) && !document.querySelector("main .notice.error"), null, { timeout });
+    await page.waitForTimeout(60);
+    fs.writeFileSync(s.out, await page.evaluate(() => document.body.innerHTML));
+  }
+  /* Six pages at a time; anything that times out under that load is retried once on its own. */
+  const retry = [];
   let i = 0;
   async function worker() {
     const page = await browser.newPage();
     while (i < specs.length) {
       const s = specs[i++];
-      try {
-        await page.goto(base + s.url, { waitUntil: "load" });
-        await page.waitForFunction(() => document.querySelector(".site-header") && document.querySelector("main") && !/^\s*Loading/.test(document.querySelector("main").innerText) && !document.querySelector("main .notice.error"), null, { timeout: 15000 });
-        await page.waitForTimeout(60);
-        const html = await page.evaluate(() => document.body.innerHTML);
-        fs.writeFileSync(s.out, html);
-      } catch (e) { failures.push(s.url + " — " + e.message.split("\n")[0]); }
+      try { await render(page, s, 15000); } catch (e) { retry.push(s); }
     }
     await page.close();
   }
   await Promise.all(Array.from({ length: 6 }, worker));
+  if (retry.length) {
+    const page = await browser.newPage();
+    for (const s of retry) {
+      try { await render(page, s, 30000); } catch (e) { failures.push(s.url + " — " + e.message.split("\n")[0]); }
+    }
+    await page.close();
+  }
   await browser.close();
   if (failures.length) { console.error("RENDER FAILURES:\n" + failures.join("\n")); process.exit(2); }
 })();

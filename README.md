@@ -3,7 +3,21 @@
 *Reformed education and resources, in one place.*  
 Latin motto: *Quaere et Disce* (“Seek and learn”)
 
-A directory and resource hub for Reformed Christian education: seminaries, colleges, Christian schools, online courses, catechisms, books, lectures, podcasts, quizzes and more.
+Informal studies of how Reformed worship affects the people in the pews, and what serves our congregants best, alongside our standards (the catechisms and confessions).
+
+The site used to be a directory of seminaries, colleges, schools, books, podcasts and more. Those sections are **hidden, not deleted**: they are listed in `RE.config.hidden` in `assets/js/config.js`, so they are left out of the menu, home page, search, sitemaps and search engines (`noindex`), but every old link still works. Remove a name from that list and rebuild to bring a section back.
+
+## Studies
+
+Each study is one entry in `data/studies.json`, shown at `studies/<id>/` by one template (`study.html`, `assets/js/pages/studies.js`). The newest open study is featured on the home page.
+
+- `status`: `open`, `closed` or `results` (results posted).
+- `survey_url`: a link to the survey, for example a Google Form. Responses collect in the form's linked Google Sheet, so no database is needed.
+- `form` (optional, instead of `survey_url`): a survey built into the page in the site's own style, whose answers are sent to a Google Form. Give the form's `formResponse` address as `action` and one question per field, each with its Google `entry.NNNN` id (find them with the form's *Get pre-filled link*). Types: `radio`, `checkbox`, `scale`, `text`, `textarea`. Google does not let the page read its reply, so a sent form is shown as received.
+- `results_url` and `results`: a link to published results and a short write-up, shown once `status` is `results`.
+- Set `placeholder` to `false` once a study has real details, so search engines index it.
+
+Contact details for the Contact page are `contact.email` and `contact.formUrl` in `assets/js/config.js`.
 
 **Status: early foundation.** Directory entries are name-only listings awaiting research (`[Placeholder — information to be added]`). The Westminster Shorter Catechism is complete (107 questions with KJV Scripture proofs, public domain). The Larger Catechism (196 questions with KJV proofs, needs a proofread) and Fisher's Catechism (about 3,800 questions, needs a proofread) are added; other documents are planned. Nothing has been invented; real content is added only from verified or approved sources.
 
