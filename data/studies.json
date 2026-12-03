@@ -1,5 +1,5 @@
 {
-  "_note": "Informal studies of Reformed worship. One entry per study; the newest open study is featured on the home page. status: open | closed | results. survey_url: a link to the survey (for example a Google Form). form (optional): a branded form built into the page that sends answers to a Google Form, shaped as { action: \"https://docs.google.com/forms/d/e/FORM_ID/formResponse\", questions: [{ entry: \"entry.123456\", label, type: radio | checkbox | text | textarea | scale, options: [], required: true, help, key, showIf: { key, values } }] }; a { type: \"heading\", label, help } starts a part. Branch with showIf in the page, and keep the Google Form itself to one section with no required questions. results_url: a link to published results (for example a Google Sheet chart). sections and results: write-up blocks shaped like articles ({ heading, paragraphs, points, table }). intro: a short note shown above the survey while it is open. results_csv: the response sheet published as CSV (File → Share → Publish to web → CSV); results then show on the page as the written conclusions (results), the key comparison charts and a download of the full data once the survey closes, or while it is open if live_results is true. Each question's label must match its column header in the sheet. charts: key comparisons, each { title, rows: key, cols: key, note } for a grid of counts, or { type: \"pair\", title, keys: [a, b], labels, note } for two bar charts side by side.",
+  "_note": "Informal studies of Reformed worship. One entry per study; the newest open study is featured on the home page. status: open | closed | results. survey_url: a link to the survey (for example a Google Form). form (optional): a branded form built into the page that sends answers to a Google Form, shaped as { action: \"https://docs.google.com/forms/d/e/FORM_ID/formResponse\", questions: [{ entry: \"entry.123456\", label, type: radio | checkbox | text | textarea | scale, options: [], required: true, help, key, showIf: { key, values } }] }; a { type: \"heading\", label, help } starts a part. Branch with showIf in the page, and keep the Google Form itself to one section with no required questions. results_url: a link to published results (for example a Google Sheet chart). sections and results: write-up blocks shaped like articles ({ heading, paragraphs, points, table }). intro: a short note shown above the survey while it is open. results_csv: the response sheet published as CSV (File → Share → Publish to web → CSV); results then show on the page as the written conclusions (results), the key comparison charts and a download of the full data once the survey closes, or while it is open if live_results is true. Each question's label must match its column header in the sheet. charts: key comparisons, in the order shown: { type: \"bars\", key, title, note } for one question's answers, or { title, rows: key, cols: key, note } for a grid of counts, or { type: \"pair\", title, keys: [a, b], labels, note } for two bar charts side by side.",
   "entries": [
     {
       "id": "hymnal-survey",
@@ -9,7 +9,7 @@
       "opened": "",
       "closes": "",
       "author": "",
-      "description": "Does the format of congregational singing (hymnals, bulletin sheets or screens) affect how easy it is to sing, and does that differ for people who came from evangelical churches and those raised Reformed?",
+      "description": "Do people prefer to sing from hymnals, or from songs inserted in the bulletin or shown on screens? And does that preference differ between people raised Reformed and those who came from evangelical churches?",
       "survey_url": "",
       "form": {
         "action": "",
@@ -263,6 +263,18 @@
       "results_csv": "",
       "live_results": false,
       "charts": [
+        {
+          "type": "bars",
+          "key": "prefer",
+          "title": "Which do people prefer to sing from?",
+          "note": "The main question of this study."
+        },
+        {
+          "title": "Preference by background",
+          "rows": "background",
+          "cols": "prefer",
+          "note": "Do people raised Reformed and people who came from evangelical churches prefer different formats?"
+        },
         {
           "title": "Do people prefer what they already use?",
           "rows": "format_now",

@@ -165,6 +165,11 @@
     const answersOf = (x) => data.map((r) => (r[x._col] || "").trim()).filter(Boolean);
 
     const compare = (s.charts || []).map((c) => {
+      if (c.type === "bars") {
+        const x = qx[c.key];
+        if (!x || x._col < 0) return "";
+        return `${barChart(x, answersOf(x), answersOf(x).length, c.title)}${c.note ? `<p class="muted chart-note">${esc(c.note)}</p>` : ""}`;
+      }
       if (c.type === "pair") {
         const [a, b] = c.keys.map((k) => qx[k]);
         if (!a || !b || a._col < 0 || b._col < 0) return "";
